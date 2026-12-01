@@ -1,3 +1,21 @@
+em147_architecture_contract_20261202:
+  status: documentation_consolidated_no_runtime_change
+  document: docs/ARCHITECTURE_CONTRACT_0.2.7.md
+  revision: "1.0"
+  branch: diagnostic/em147-code-audit-0.2.7
+  baseline_version: "0.2.7"
+  baseline_tag: v0.2.7
+  baseline_tag_commit: 4a6de5ef20529def2411a7102b1ac25557063c6a
+  payload_tree_sha256: d601301c6bc71bc15f83dd1826e806e3f3a5493654e4f9b1347b8eee4d05e2bd
+  main_version_last_checked: "0.2.0"
+  old_decisions_preserved: true
+  em146_candidate_adopted: false
+  next_proposed_stage: em148_attachment_and_contact_recovery
+  new_gameplay_tests: not_run
+  runtime_changed: false
+  main_merged: false
+  release_changed: false
+
 em144_release_preparation_20261128:
   version: "0.2.7"
   owner_visual_accepted: true
