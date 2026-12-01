@@ -17,7 +17,7 @@ for _,name in pairs(RAILS) do RAIL_SET[name]=true end
 
 function M.ensure_storage()
     storage.em=storage.em or {}
-    storage.em.power_019=storage.em.power_019 or {version=4,nodes={},edges={},rail_queue={},sprites={}}
+    storage.em.power_019=storage.em.power_019 or {version=5,nodes={},edges={},rail_queue={},sprites={}}
     local s=storage.em.power_019
     s.nodes=s.nodes or {};s.edges=s.edges or {};s.rail_queue=s.rail_queue or {}
     s.sprites=s.sprites or {}
@@ -337,7 +337,7 @@ end
 
 -- Deterministic complete cosmetic plan, no rail walk.
 -- Feeder metadata remains for future substation work.
-local function build_edges(s,touched)
+local function build_edges(s)
     for key in pairs(s.edges) do delete_edge(s,key) end
     s.edges=axis056.plan(s.nodes)
     for id,n in pairs(s.nodes) do
@@ -358,6 +358,72 @@ local function build_edges(s,touched)
             end
         end
     end
+end
+-- An unraised create_entity has no build event. Compare native rail identities,
+-- not just counts: a cut and a replacement can leave the count unchanged.
+-- The inventory only schedules geometry work; it never grants contact or power.
+local function audit_rail_inventory(s)
+    local surfaces={}
+    for _,node in pairs(s.nodes) do surfaces[node.surface_index]=true end
+    local previous=s.rail_inventory or {}
+    local current,changed={},{}
+    for index in pairs(surfaces) do
+        local surface=game.surfaces[index]
+        if surface then
+            local rails=surface.find_entities_filtered{name=RAILS}
+            local old=previous[index]
+            local dirty=not old or old.count~=#rails
+            if not dirty then
+                for _,rail in ipairs(rails) do
+                    if not old.ids[rail.unit_number] then dirty=true;break end
+                end
+            end
+            if dirty then
+                local ids={}
+                for _,rail in ipairs(rails) do ids[rail.unit_number]=true end
+                current[index]={count=#rails,ids=ids}
+                changed[index]=true
+            else
+                current[index]=old
+            end
+        end
+    end
+    s.rail_inventory=current
+    if not next(changed) then return false end
+
+    local attachment_changed=false
+    for id,node in pairs(s.nodes) do
+        if changed[node.surface_index] and is_pole(node.name) then
+            local pole=resolve(s,id)
+            if pole then
+                register(s,pole)
+                local fresh=s.nodes[id]
+                if fresh.face~=node.face then render_sprite(s,pole) end
+                if fresh.rail_id~=node.rail_id or fresh.face~=node.face
+                    or fresh.force_name~=node.force_name then attachment_changed=true end
+            end
+        end
+    end
+    -- A cold save often already has an exact notified plan. Preserve its live
+    -- edges and avoid a second copper sync when observation found no change.
+    local plan={nodes=s.nodes,edges={}}
+    build_edges(plan)
+    local different=false
+    for key,edge in pairs(plan.edges) do
+        local old=s.edges[key]
+        if not old or old.kind~=edge.kind or old.axis_length~=edge.axis_length
+            or old.axis~=edge.axis or old.corner~=edge.corner then different=true;break end
+    end
+    if not different then
+        for key in pairs(s.edges) do
+            if not plan.edges[key] then different=true;break end
+        end
+    end
+    if different then
+        for key in pairs(s.edges) do delete_edge(s,key) end
+        s.edges=plan.edges
+    end
+    return different or attachment_changed
 end
 local function refresh(surface,force,pos)
     local s=M.ensure_storage()
@@ -390,24 +456,24 @@ local function refresh(surface,force,pos)
         if touched[edge.a] or touched[edge.b] then stale[#stale+1]=key end
     end
     for _,key in pairs(stale) do delete_edge(s,key) end
-    build_edges(s,touched)
+    build_edges(s)
 end
 function M.rebuild_all()
     local s=M.ensure_storage()
     for key in pairs(s.edges) do delete_edge(s,key) end
     for id in pairs(s.sprites) do clear_sprite(s,id) end
     s.nodes={};s.edges={};s.rail_queue={};s.sprites={}
-    local all={}
     for _,surface in pairs(game.surfaces) do
         for _,e in pairs(surface.find_entities_filtered{name={POLE,NORTH,SUB}}) do
             if e.valid and e.unit_number then
-                register(s,e);all[e.unit_number]=e
+                register(s,e)
                 if is_pole(e.name) then render_sprite(s,e) end
             end
         end
     end
-    s.version=4
-    build_edges(s,all)
+    s.version=5
+    s.rail_inventory=nil
+    build_edges(s)
     log("[ElectrifiedMainline][25kv] rebuilt rail-axis cosmetic graph (056)")
 end
 function M.on_built(event)
@@ -448,8 +514,17 @@ function M.on_removed(event)
     -- The entity is still alive during removal; missing node excludes it.
     refresh(e.surface,e.force,e.position)
 end
-function M.on_rail_changed(e)
+function M.on_rail_changed(e,built)
     if not (e and e.valid and RAIL_SET[e.name]) then return end
+    -- The ordinary event queue already covers this identity. Keep the audit
+    -- baseline in step without acknowledging any unrelated silent edits.
+    local s=M.ensure_storage()
+    local row=s.rail_inventory and s.rail_inventory[e.surface.index]
+    local id=e.unit_number
+    if row and id then
+        if built and not row.ids[id] then row.ids[id]=true;row.count=row.count+1
+        elseif built==false and row.ids[id] then row.ids[id]=nil;row.count=row.count-1 end
+    end
     M.queue_rail_change(e.surface.index,e.force.name,e.position)
 end
 -- Destruction notifications carry no live entity. Use its recorded location
@@ -464,7 +539,12 @@ function M.queue_rail_change(surface_index,force_name,position)
 end
 function M.on_tick(tick)
     local s=M.ensure_storage()
-    if not next(s.rail_queue) then return false end
+    -- Additive v4 -> v5 migration for same-version, code-only save loads.
+    if s.version~=5 then s.rail_inventory=nil;s.version=5 end
+    -- Initialize a v4 disk save immediately. Its first periodic copper sync
+    -- should not also pay for a one-time visual migration on a stable line.
+    local audited=(not s.rail_inventory or tick%600==0) and audit_rail_inventory(s)
+    if not next(s.rail_queue) then return audited end
     local buckets,changes={},{}
     local changed=false
     for key,change in pairs(s.rail_queue) do
@@ -493,6 +573,7 @@ function M.on_tick(tick)
         refresh(entry.surface,entry.force,entry.position)
     end
     -- Even a rail-only edit can split a technical path.
+    if audited then return true end
     return changed,changes
 end
 function M.status(player)

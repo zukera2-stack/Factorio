@@ -1,0 +1,1 @@
+{"name": "em148-qa", "version": "0.0.1", "title": "EM148 native QA", "author": "QA", "factorio_version": "2.1", "dependencies": ["base", "ElectrifiedMainline = 0.2.7"]}

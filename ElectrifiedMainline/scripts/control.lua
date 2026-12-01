@@ -293,7 +293,7 @@ local function on_built(event)
     ghost_visual023.on_built(entity)
     if RAIL_NAMES[entity.name] then
         mark_rail(entity)
-        power019.on_rail_changed(entity)
+        power019.on_rail_changed(entity,true)
     end
 end
 
@@ -332,7 +332,7 @@ local function cleanup_train_for_entity(event)
 
     if RAIL_NAMES[entity.name] then
         unmark_rail(entity)
-        power019.on_rail_changed(entity)
+        power019.on_rail_changed(entity,false)
     end
 end
 
