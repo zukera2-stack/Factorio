@@ -1,3 +1,33 @@
+em152_stabilization_20261202:
+  status: stabilized_development_candidate_release_gate_pending
+  branch: integration/em152-stabilization-0.2.7
+  base: 66a48b497494a8d01ed5780da0a1fa44fbbbf7e5
+  tested_runtime_commit: e0f7016abcb098107c40c40d58e1ba40b732c5f7
+  payload_tree_sha256: 02cca3e2a56aad3d1a86c31a1a768ad4f615b5044a52395f5d7941bcd11c6810
+  tested_zip_sha256: b936b4d6be41b4bce0e3c211a492339235715fb8ec88ab7b15938053bc3f6115
+  changed_runtime_files_this_stage: 0
+  changed_runtime_files_vs_public: 5
+  em151_adopted: false
+  current_native_processes_pass: 35
+  historical_pass: 36
+  historical_fail: 19
+  stationary_charge_retest_pass: 2
+  stationary_charge_retest_fail: 7
+  old_failures_reproduced_on_public: 26
+  candidate_total_pass: 73
+  candidate_total_fail: 26
+  benchmark_runs: 16
+  moving_mean_ms_public: [9.004, 64.654, 150.283]
+  moving_mean_ms_candidate: [7.041, 48.160, 115.068]
+  final_checksums_match: true
+  full_regression: pending
+  full_performance_gate: pending
+  ci: not_run
+  report: docs/development/EM152_STABILIZATION_QA.md
+  next_proposed: owner_map_acceptance_and_remaining_regression
+  main_merged: false
+  official_release: false
+
 em151c_rail_index_20261202:
   status: research_only_runtime_retained
   branch: diagnostic/em151c-rail-index-0.2.7
