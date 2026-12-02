@@ -1,3 +1,18 @@
+em148_contact_recovery_20261202:
+  branch: fix/em148-contact-recovery
+  base: fb2e382ad362a774d1ba8257d21e828b20727446
+  runtime_commit: fcf1f2668d18d202bcc84e913eff14978077a13a
+  engine: "2.1.25 build 88022 linux64 headless"
+  recovered_span_paid_J: 1000000
+  maximum_observed_200MJ_balance_error_J: 0.000000536
+  native_save_load: verified_independent_processes
+  performance_runs: 32
+  ticks_per_run: 1200
+  full_60_UPS_large_load: false
+  main_merged: false
+  release_published: false
+  report: docs/development/EM148_CONTACT_RECOVERY.md
+
 em147_architecture_contract_20261202:
   status: documentation_consolidated_no_runtime_change
   document: docs/ARCHITECTURE_CONTRACT_0.2.7.md
