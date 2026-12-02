@@ -96,11 +96,33 @@ local function ordered_stores(e)
   for _,w in ipairs(ws) do ls[#ls+1]=w end
   return ls
 end
+-- EM150B: only the first eligible store is needed for charge selection.
+-- Keep locomotive-before-wagon and lowest physical ID exactly as ordered_stores.
+-- No snapshot persists after this read-only call.
 local function next_charge(e)
-  for _,d in ipairs(ordered_stores(e)) do
-    local w=want_one(d)
-    if w>0.0001 then return d,w end
+  local train=e.train
+  local force,surface=e.force,e.surface
+  local best,want,best_id
+  local function consider(d)
+    local id=d.unit_number
+    if not best_id or id<best_id then
+      local w=want_one(d)
+      if w>0.0001 then best,want,best_id=d,w,id end
+    end
   end
+  local locomotives=train.locomotives
+  for _,heading in ipairs({'front_movers','back_movers'}) do
+    for _,l in ipairs(locomotives[heading] or {}) do
+      if real(l) and l.force==force and l.surface==surface then consider(l) end
+    end
+  end
+  if best then return best,want end
+  if M.wagons_enabled() then
+    for _,w in ipairs(train.cargo_wagons or {}) do
+      if wagon(w) and w.force==force and w.surface==surface then consider(w) end
+    end
+  end
+  return best,want
 end
 function M.want(e)
   if not (M.enabled() and real(e) and can_charge(e)) then return 0 end
