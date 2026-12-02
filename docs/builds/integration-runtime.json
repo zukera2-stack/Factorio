@@ -1,9 +1,9 @@
 {
   "schema": 1,
   "version": "0.2.7",
-  "source_commit": "ddfe3964581a271e723f0fcbf07901fc7e5987ea",
-  "reference_zip_sha256": "3408abc2a92d435e3f461c045112c72a287802c948add2dd69dda1656ee05ba1",
-  "payload_tree_sha256": "ce1f7e5064435ef5316560951a56b11bac1466c7ce182ec6c45e28ecf389c0dd",
+  "source_commit": "e0f7016abcb098107c40c40d58e1ba40b732c5f7",
+  "reference_zip_sha256": "f259faf622d0b9102dc2badc4bc6d0913b011c7c80925cec1a9c3b725c1f68ea",
+  "payload_tree_sha256": "02cca3e2a56aad3d1a86c31a1a768ad4f615b5044a52395f5d7941bcd11c6810",
   "non_png_count": 80,
   "png_count": 428,
   "git_blob_sha1": {
@@ -70,7 +70,7 @@
     "scripts/native_wire_geometry_026.lua": "1fffd0d1e26d56c305d659327c9118f4c1ca3030",
     "scripts/native_wire_geometry_028.lua": "347bc446b3b6aaaa971039120779eb7a7a8a6a2b",
     "scripts/native_wire_probe_026.lua": "9d660af277fd96ef9e7d62f550a1f76dc7e77b51",
-    "scripts/onboard_storage_089.lua": "b9c4340dc74a24ace343642cd87d7b6c8e3ba754",
+    "scripts/onboard_storage_089.lua": "e169132bba9d293b836a143952f7402afdd17483",
     "scripts/overhead_geometry_012.lua": "12c148782c9a8974bd24924ff2e0a3cad3c1df03",
     "scripts/pantograph_visual_049.lua": "6fd92226dd4ec0cebf071962eb6cc8dd6227beaa",
     "scripts/power_019.lua": "22e5737a6d0eb18626e84e09349bfb98b17307f8",
