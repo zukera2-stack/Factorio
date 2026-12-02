@@ -1,3 +1,25 @@
+em151a_cascade_geometry_20261202:
+  status: rejected_insufficient_performance_runtime_retained
+  branch: diagnostic/em151a-cascade-geometry-0.2.7
+  base_runtime: e0f7016abcb098107c40c40d58e1ba40b732c5f7
+  payload_tree_sha256: 02cca3e2a56aad3d1a86c31a1a768ad4f615b5044a52395f5d7941bcd11c6810
+  experimental_tree_sha256: 8c9efaa3afa79f4a831f8b75d603222204d92ea677a4b7d13d0b42a4b5442c62
+  experimental_runtime_adopted: false
+  native_cases_pass: 38
+  oracle_pairs: 157
+  benchmark_runs: 12
+  idle_mean_ms_base: [3.935, 19.953, 48.288]
+  idle_mean_ms_experiment: [4.200, 20.922, 52.074]
+  final_checksums_match: true
+  native_path_phase_still_synchronous: true
+  physical_ring_fork_long_route: not_run
+  report: docs/development/EM151A_CASCADE_GEOMETRY_QA.md
+  next_proposed: em151b_exact_live_read_set_validation
+  full_regression: pending
+  ci: not_run
+  main_merged: false
+  official_release: false
+
 em150b_charge_selection_20261202:
   status: targeted_native_pass_experimental
   branch: experiment/em150b-charge-selection-0.2.7
