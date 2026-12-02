@@ -22,7 +22,14 @@ local function authorized(r)
  local a=anchor(r.mast);local p=entity(r.port);local output=entity(r.output);local sink=entity(r.sink)
  if not(a and p and output and sink and a.unit_number==r.anchor and p.name==PORT and a.force==p.force and a.surface.index==r.surface and p.force.index==r.force and output.surface==p.surface and sink.surface==p.surface and output.force==p.force and sink.force==p.force and technical.ensure_storage().bridge_ports[p.unit_number]==a.unit_number)then return nil end
  local pc,ac=conn(p),conn(a);local key=dispatch.network_key(a)
- if not (pc and ac and pc.real_connection_count==1 and pc.is_connected_to(ac,defines.wire_origin.script) and key and dispatch.network_key(p)==key and dispatch.network_key(output)==key and dispatch.network_key(sink)==key) then return nil end
+ -- Same live native subnetwork implies the same parent. A distinct or
+ -- missing subnetwork still takes the original parent-key path (switches).
+ -- These observations are local to this one synchronous authorization.
+ local raw=a.electric_network_id
+ local function same_parent(e)
+  return (raw and e.electric_network_id==raw) or dispatch.network_key(e)==key
+ end
+ if not (pc and ac and pc.real_connection_count==1 and pc.is_connected_to(ac,defines.wire_origin.script) and key and same_parent(p) and same_parent(output) and same_parent(sink)) then return nil end
  return key,a,p,output,sink
 end
 local function destroy(e)if valid(e)then e.destroy()end end
@@ -67,10 +74,24 @@ function M.append_donors(index)
  local s,ids=ordered();local covered={}
  local b=storage.em.bridge058
  for _,st in pairs(b and b.stations or {})do local p=st.line_port;if valid(p) and p.electric_network_id then covered[p.force.index..':'..p.electric_network_id]=true end end
- for _,id in ipairs(ids)do local r=s.ports[id];local key,a,p,output,sink=authorized(r)
-  if key then
-   local net=p.electric_network_id;local f=p.force.index;index[f]=index[f] or {};local row=index[f]
-   if net and not row[net] and (not covered[f..':'..net] or r.actual or sink.energy>0.001) then row[net]={count=1,id=output.unit_number,donor={mode='terminal-094',output=output,line_port=p,terminal_sink=sink}} end
+ for _,id in ipairs(ids)do local r=s.ports[id]
+  -- Skip only rows that cannot satisfy the existing donor predicate. The
+  -- live port is read now; every potential donor still calls authorized.
+  local port=entity(r.port)
+  local net=port and port.electric_network_id
+  local f=port and port.force.index
+  local row=f and index[f]
+  local sink=net and covered[f..':'..net] and not r.actual and entity(r.sink)
+  if net and not (row and row[net]) and
+     (not covered[f..':'..net] or r.actual or (sink and sink.energy>0.001)) then
+   local key,a,p,output,actual_sink=authorized(r)
+   if key then
+    local actual_net=p.electric_network_id;local actual_force=p.force.index
+    index[actual_force]=index[actual_force] or {};local actual_row=index[actual_force]
+    if actual_net and not actual_row[actual_net] and (not covered[actual_force..':'..actual_net] or r.actual or actual_sink.energy>0.001) then
+     actual_row[actual_net]={count=1,id=output.unit_number,donor={mode='terminal-094',output=output,line_port=p,terminal_sink=actual_sink}}
+    end
+   end
   end
  end
 end
@@ -78,7 +99,15 @@ function M.offer_actual(post,amount,contact)
  if not M.enabled() or not contact or amount<=0 then return 0 end
  local s,ids=ordered()
  for _,o in ipairs(post.owners)do local net,_,a=contact(o)
-  if net and a then for _,id in ipairs(ids)do local r=s.ports[id];local key,anchor,p,e=authorized(r)
+  if net and a then
+   local surface,force=a.surface.index,o.force.index
+   for _,id in ipairs(ids)do local r=s.ports[id]
+   -- These are necessary conditions of the original authorization and
+   -- final match. Unrelated rows cannot receive this offer. The selected
+   -- row must still pass every live authorization check below.
+   local port=r.surface==surface and r.force==force and entity(r.port)
+   local key,anchor,p,e
+   if port and port.electric_network_id==net then key,anchor,p,e=authorized(r) end
    if key and anchor.surface==a.surface and anchor.force==o.force and p.electric_network_id==net then
     local pend=r.actual
     if pend and (pend.cut or pend.tick~=game.tick or pend.key~=key) then return 0 end
@@ -158,7 +187,7 @@ function M.prepare(owners,contact,tick)
  local s,ids=ordered();local live={}
  for _,id in ipairs(ids) do
   local r=s.ports[id];local k,a,p,_,sink=authorized(r)
-  local raw=entity(r.sink);if raw then raw.input_flow_limit=0 end
+  local raw=sink or entity(r.sink);if raw then raw.input_flow_limit=0 end
   if k then local key=a.force.index..':'..a.surface.index..':'..p.electric_network_id
    if not live[key] then live[key]=r end
   end
