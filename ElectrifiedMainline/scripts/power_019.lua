@@ -17,7 +17,7 @@ for _,name in pairs(RAILS) do RAIL_SET[name]=true end
 
 function M.ensure_storage()
     storage.em=storage.em or {}
-    storage.em.power_019=storage.em.power_019 or {version=5,nodes={},edges={},rail_queue={},sprites={}}
+    storage.em.power_019=storage.em.power_019 or {version=6,nodes={},edges={},rail_queue={},sprites={}}
     local s=storage.em.power_019
     s.nodes=s.nodes or {};s.edges=s.edges or {};s.rail_queue=s.rail_queue or {}
     s.sprites=s.sprites or {}
@@ -338,6 +338,7 @@ end
 -- Deterministic complete cosmetic plan, no rail walk.
 -- Feeder metadata remains for future substation work.
 local function build_edges(s)
+    s.visual_plan_dirty=nil
     for key in pairs(s.edges) do delete_edge(s,key) end
     s.edges=axis056.plan(s.nodes)
     for id,n in pairs(s.nodes) do
@@ -358,6 +359,12 @@ local function build_edges(s)
             end
         end
     end
+end
+-- EM149B: coalesce real mast/rail notifications until the first graph
+-- consumer. Registration and arm rendering still happen in their own events.
+-- Never defer native topology validation or the paid energy phase.
+local function flush_visual_plan(s)
+    if s.visual_plan_dirty then build_edges(s) end
 end
 -- An unraised create_entity has no build event. Compare native rail identities,
 -- not just counts: a cut and a replacement can leave the count unchanged.
@@ -423,6 +430,9 @@ local function audit_rail_inventory(s)
         for key in pairs(s.edges) do delete_edge(s,key) end
         s.edges=plan.edges
     end
+    -- The comparison above was against a fresh complete plan, including
+    -- all registered mast events already delivered in this Lua phase.
+    s.visual_plan_dirty=nil
     return different or attachment_changed
 end
 -- Collect one set of affected physical nodes across a synchronous rail batch.
@@ -452,9 +462,9 @@ local function apply_refresh(s,touched)
         end
     end
     for id,e in pairs(additional) do register(s,e) end
-    -- build_edges replaces the whole old plan; a separate touched-edge
-    -- deletion pass would only repeat its work.
-    build_edges(s)
+    -- The graph is consumed only after power019.on_tick, or explicitly
+    -- through graph()/status(). Ghost preview has its own fresh dry-run.
+    s.visual_plan_dirty=true
 end
 local function refresh(surface,force,pos)
     local s=M.ensure_storage()
@@ -475,7 +485,7 @@ function M.rebuild_all()
             end
         end
     end
-    s.version=5
+    s.version=6
     s.rail_inventory=nil
     build_edges(s)
     log("[ElectrifiedMainline][25kv] rebuilt rail-axis cosmetic graph (056)")
@@ -543,12 +553,19 @@ function M.queue_rail_change(surface_index,force_name,position)
 end
 function M.on_tick(tick)
     local s=M.ensure_storage()
-    -- Additive v4 -> v5 migration for same-version, code-only save loads.
-    if s.version~=5 then s.rail_inventory=nil;s.version=5 end
+    -- Additive v5 -> v6: optional pending visual plan, persisted in storage.
+    -- Keep the v5 rail inventory; older saves still require its initialization.
+    if s.version~=6 then
+        if s.version~=5 then s.rail_inventory=nil end
+        s.version=6
+    end
     -- Initialize a v4 disk save immediately. Its first periodic copper sync
     -- should not also pay for a one-time visual migration on a stable line.
     local audited=(not s.rail_inventory or tick%600==0) and audit_rail_inventory(s)
-    if not next(s.rail_queue) then return audited end
+    if not next(s.rail_queue) then
+        flush_visual_plan(s)
+        return audited
+    end
     local buckets,changes={},{}
     local changed=false
     for key,change in pairs(s.rail_queue) do
@@ -580,12 +597,14 @@ function M.on_tick(tick)
         end
         apply_refresh(s,touched)
     end
+    flush_visual_plan(s)
     -- Even a rail-only edit can split a technical path.
     if audited then return true end
     return changed,changes
 end
 function M.status(player)
     local s=M.ensure_storage()
+    flush_visual_plan(s)
     local poles,subs,contacts,feeders,stale,turns=0,0,0,0,0,0
     for id,n in pairs(s.nodes) do
         if is_pole(n.name) then poles=poles+1 else subs=subs+1 end
@@ -635,7 +654,13 @@ function M.preview_at(ghost)
             register(s,other);touched[other.unit_number]=other
         end
     end
-    s.edges=axis056.plan(s.nodes)
+    -- The hypothetical mast cannot have an axis edge into another
+    -- surface or force. Keep the full returned nodes for compatibility.
+    local group={}
+    for k,node in pairs(s.nodes) do
+        if node.surface_index==n.surface_index and node.force_name==n.force_name then group[k]=node end
+    end
+    s.edges=axis056.plan(group)
     local spans={}
     for _,edge in pairs(s.edges) do
         if edge.kind=="contact" and (edge.a==id or edge.b==id) then
@@ -645,7 +670,11 @@ function M.preview_at(ghost)
     return n,spans,s.nodes
 end
 -- Read-only visual graph view.
-function M.graph() return M.ensure_storage() end
+function M.graph()
+    local s=M.ensure_storage()
+    flush_visual_plan(s)
+    return s
+end
 -- Used by pure-Lua regression to prove disconnected ВСМ tracks are rejected.
 M.connected_rail_path=connected_rail_path
 M.rail_path_info=rail_path_info
