@@ -425,38 +425,42 @@ local function audit_rail_inventory(s)
     end
     return different or attachment_changed
 end
-local function refresh(surface,force,pos)
-    local s=M.ensure_storage()
-    local touched={}
+-- Collect one set of affected physical nodes across a synchronous rail batch.
+-- Preserve the existing search radius and immediate mast event semantics.
+local function collect_refresh(s,surface,force,pos,touched)
     for _,e in pairs(surface.find_entities_filtered{
         position=pos,radius=SPAN*2+2,name={POLE,NORTH,SUB},force=force}) do
-        if e.valid and s.nodes[e.unit_number] then
-            register(s,e);touched[e.unit_number]=e
-        if is_pole(e.name) then render_sprite(s,e) end
-        end
+        if e.valid and s.nodes[e.unit_number] then touched[e.unit_number]=e end
     end
-    -- A touched pole may have a feeder from a substation just outside
-    -- the refresh circle. Include that substation before removing edges.
+end
+local function apply_refresh(s,touched)
+    for id,e in pairs(touched) do
+        register(s,e)
+        if is_pole(e.name) then render_sprite(s,e) end
+    end
+    -- Preserve the feeder neighbourhood of every touched pole. Each pole
+    -- needs this lookup only once, regardless of overlapping refresh circles.
     local additional={}
     for _,e in pairs(touched) do
         if is_pole(e.name) then
-            for _,sub in pairs(surface.find_entities_filtered{
-                position=e.position,radius=SPAN,name=SUB,force=force}) do
-                if sub.valid and s.nodes[sub.unit_number] then
+            for _,sub in pairs(e.surface.find_entities_filtered{
+                position=e.position,radius=SPAN,name=SUB,force=e.force}) do
+                if sub.valid and s.nodes[sub.unit_number] and not touched[sub.unit_number] then
                     additional[sub.unit_number]=sub
                 end
             end
         end
     end
-    for id,e in pairs(additional) do
-        register(s,e);touched[id]=e
-    end
-    local stale={}
-    for key,edge in pairs(s.edges) do
-        if touched[edge.a] or touched[edge.b] then stale[#stale+1]=key end
-    end
-    for _,key in pairs(stale) do delete_edge(s,key) end
+    for id,e in pairs(additional) do register(s,e) end
+    -- build_edges replaces the whole old plan; a separate touched-edge
+    -- deletion pass would only repeat its work.
     build_edges(s)
+end
+local function refresh(surface,force,pos)
+    local s=M.ensure_storage()
+    local touched={}
+    collect_refresh(s,surface,force,pos,touched)
+    apply_refresh(s,touched)
 end
 function M.rebuild_all()
     local s=M.ensure_storage()
@@ -569,8 +573,12 @@ function M.on_tick(tick)
             end
         end
     end
-    for _,entry in pairs(buckets) do
-        refresh(entry.surface,entry.force,entry.position)
+    if next(buckets) then
+        local touched={}
+        for _,entry in pairs(buckets) do
+            collect_refresh(s,entry.surface,entry.force,entry.position,touched)
+        end
+        apply_refresh(s,touched)
     end
     -- Even a rail-only edit can split a technical path.
     if audited then return true end
