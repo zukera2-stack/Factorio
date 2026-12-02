@@ -1,3 +1,27 @@
+em151b_path_certificate_20261202:
+  status: rejected_insufficient_performance_runtime_retained
+  branch: diagnostic/em151b-path-certificate-0.2.7
+  base_runtime: e0f7016abcb098107c40c40d58e1ba40b732c5f7
+  payload_tree_sha256: 02cca3e2a56aad3d1a86c31a1a768ad4f615b5044a52395f5d7941bcd11c6810
+  experimental_runtime_adopted: false
+  experimental_variants: [detailed, compact, lean]
+  native_processes_pass: 123
+  full_oracle_comparisons: 96
+  selected_edge_comparisons: 855
+  warm_checkpoint_reload_pass: 2
+  benchmark_runs: 24
+  final_checksums_match: true
+  compact_idle_mean_ms_base: [3.200, 18.248]
+  compact_idle_mean_ms_experiment: [3.211, 19.264]
+  compact_idle_peak_ms_base: [72.174, 228.739]
+  compact_idle_peak_ms_experiment: [30.457, 178.995]
+  report: docs/development/EM151B_PATH_CERTIFICATE_QA.md
+  next_proposed: native_segment_event_index_research
+  full_regression: pending
+  ci: not_run
+  main_merged: false
+  official_release: false
+
 em151a_cascade_geometry_20261202:
   status: rejected_insufficient_performance_runtime_retained
   branch: diagnostic/em151a-cascade-geometry-0.2.7
