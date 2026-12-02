@@ -386,8 +386,9 @@ local function fair_charge(owners,art,pantograph,stats,charge_budget)
   local charging,cids,seen_train={},{},{}
   charge_budget=charge_budget or {}
   for _,e in ipairs(owners) do
-    local want=battery089.want(e)
-    if want>1 and not blocked[e.train.id] and not discharged[e.train.id] and not seen_train[e.train.id] then
+    local train_id=e.train.id
+    local want=not blocked[train_id] and not discharged[train_id] and not seen_train[train_id] and battery089.want(e) or 0
+    if want>1 then
       local net,_,anchor=network_for_contact(e,art,pantograph,true)
       local key=net and anchor and dispatch089.network_key(anchor)
       local source=net and phase_donor(donors,net,e.force)
