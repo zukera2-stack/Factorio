@@ -1,3 +1,29 @@
+em151c_rail_index_20261202:
+  status: research_only_runtime_retained
+  branch: diagnostic/em151c-rail-index-0.2.7
+  base_runtime: e0f7016abcb098107c40c40d58e1ba40b732c5f7
+  payload_tree_sha256: 02cca3e2a56aad3d1a86c31a1a768ad4f615b5044a52395f5d7941bcd11c6810
+  flat_experimental_tree_sha256: d21192325697d63bb7c6c974b16abcfc18c167ac4f090e00f878df87331b9e56
+  chain_experimental_tree_sha256: cc029ceac08671ded234ca257c777f98ec4c917ce13d653122c74d679bc33185
+  flat_adopted: false
+  chain_adopted: false
+  native_processes_pass: 80
+  chain_oracle_path_comparisons: 1139
+  benchmark_runs: 16
+  final_checksums_match: true
+  chain_mean_ms_base: [3.073, 18.985]
+  chain_mean_ms_candidate: [2.882, 20.784]
+  chain_peak_ms_base: [79.405, 364.510]
+  chain_peak_ms_candidate: [39.109, 234.449]
+  native_path_profile_ms_base: [153.758, 163.396]
+  native_path_profile_ms_candidate: [54.091, 22.740]
+  report: docs/development/EM151C_RAIL_INDEX_QA.md
+  next_proposed: repeat_phase_local_chain_and_isolate_ordinary_tick_cost
+  full_regression: pending
+  ci: not_run
+  main_merged: false
+  official_release: false
+
 em151b_path_certificate_20261202:
   status: rejected_insufficient_performance_runtime_retained
   branch: diagnostic/em151b-path-certificate-0.2.7
