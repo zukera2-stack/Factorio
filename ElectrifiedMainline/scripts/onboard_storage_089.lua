@@ -50,8 +50,9 @@ local function stores_for_owner(e)
   local stores={e}
   if not M.wagons_enabled() then return stores end
   local lowest=e.unit_number
+  local locomotives=e.train.locomotives
   for _,heading in ipairs({'front_movers','back_movers'}) do
-    for _,l in ipairs(e.train.locomotives[heading] or {}) do
+    for _,l in ipairs(locomotives[heading] or {}) do
       if real(l) and l.unit_number<lowest then lowest=l.unit_number end
     end
   end
@@ -79,8 +80,9 @@ end
 -- or which live pantograph contacts the network. All locomotives before wagons.
 local function ordered_stores(e)
   local ls,ws={},{}
+  local locomotives=e.train.locomotives
   for _,heading in ipairs({'front_movers','back_movers'}) do
-    for _,l in ipairs(e.train.locomotives[heading] or {}) do
+    for _,l in ipairs(locomotives[heading] or {}) do
       if real(l) and l.force==e.force and l.surface==e.surface then ls[#ls+1]=l end
     end
   end
@@ -129,9 +131,17 @@ end
 function M.discharge(owners,requests,tick)
   if not M.enabled() then return {} end
   local s=state(false);if not s then return {} end
+  -- No donor budget can be used without a live, positive deficit. Read
+  -- exactly the same membership/deficit predicate as the request pass.
+  local needed={}
+  for _,req in ipairs(requests) do
+    if real(req.owner) and req.e.valid and req.e.train and req.e.train.valid and req.owner.train.id==req.e.train.id
+       and req.want-(req.grid_paid or 0)>0 then needed[req.owner.train.id]=true end
+  end
+  if not next(needed) then return {} end
   local groups,ids={},{}
   for _,e in ipairs(owners) do
-    if real(e) then
+    if real(e) and needed[e.train.id] then
       for _,d in ipairs(stores_for_owner(e)) do
         local r=row(d,false)
         if r and r.J>0 and r.charged_tick~=tick then
