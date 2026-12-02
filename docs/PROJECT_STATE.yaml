@@ -1,3 +1,23 @@
+em150b_charge_selection_20261202:
+  status: targeted_native_pass_experimental
+  branch: experiment/em150b-charge-selection-0.2.7
+  base_runtime: ddfe3964581a271e723f0fcbf07901fc7e5987ea
+  tested_runtime_commit: e0f7016abcb098107c40c40d58e1ba40b732c5f7
+  payload_tree_sha256: 02cca3e2a56aad3d1a86c31a1a768ad4f615b5044a52395f5d7941bcd11c6810
+  changed_runtime_files_vs_em150a: 1
+  native_cases_pass: 41
+  oracle_comparisons_at_least: 32400
+  wagon_priority_J: [60000000, 40000000, 0]
+  candidate_zip_paid_pass: true
+  benchmark_runs: 16
+  general_ups_gain_proven: false
+  next_proposed: em151_periodic_audit_optimization
+  report: docs/development/EM150B_CHARGE_SELECTION_QA.md
+  full_regression: pending
+  ci: not_run
+  main_merged: false
+  official_release: false
+
 em150a_phase_local_20261202:
   status: targeted_native_pass_experimental
   branch: experiment/em150a-phase-local-0.2.7
