@@ -1,3 +1,29 @@
+em150a_phase_local_20261202:
+  status: targeted_native_pass_experimental
+  branch: experiment/em150a-phase-local-0.2.7
+  base: 0b22b4387b4bac19e7e1a4f5af96c8273c2056aa
+  tested_runtime_commit: ddfe3964581a271e723f0fcbf07901fc7e5987ea
+  payload_tree_sha256: ce1f7e5064435ef5316560951a56b11bac1466c7ce182ec6c45e28ecf389c0dd
+  changed_runtime_files: 3
+  targeted_native_pass_each_variant: 19
+  targeted_variants: [base, refined, oracle]
+  auth_oracle_comparisons_logged_min: 10000
+  auth_oracle_skips_logged_min: 141
+  candidate_zip_paid_pass: true
+  benchmark_processes: 28
+  moving_10_240_mean_ms: [10.523, 9.382]
+  moving_50_240_mean_ms: [62.130, 48.564]
+  moving_100_120_mean_ms: [215.127, 133.614]
+  benchmark_final_checksums_match: true
+  short_max_regression: true
+  performance_gate_60ups: not_met
+  report: docs/development/EM150A_PHASE_LOCAL_QA.md
+  next_proposed: em150b_remaining_bridge_and_begin_profile
+  full_regression: pending
+  ci: not_run
+  main_merged: false
+  official_release: false
+
 em149b_mast_batch_20261202:
   status: targeted_native_pass_experimental
   branch: experiment/em149b-mast-batch-0.2.7
