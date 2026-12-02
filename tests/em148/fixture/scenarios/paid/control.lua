@@ -2,7 +2,8 @@ local H='em-high-speed-straight-rail'
 local M='em-35kv-catenary-pole'
 local A='em-25kv-technical-anchor-046'
 local E,W=defines.direction.east,defines.direction.west
-local budget=200000000
+local dark=script.test_arg=='dark'
+local budget=dark and 0 or 200000000
 local function make(s,n,x,y,d,raised)
     return assert(s.create_entity{name=n,position={x,y},direction=d or E,
         force='player',auto_connect=false,raise_built=raised})
@@ -43,7 +44,7 @@ script.on_init(function()
     make(s,'em-35kv-traction-substation',-18,9,E,true)
     st.source=make(s,'electric-energy-interface',-18,13,E,true)
     local g=st.source;g.electric_interface_mode=defines.electric_interface_mode.primary_output
-    g.electric_buffer_size=budget;g.energy=budget;g.power_usage=0;g.power_production=0;g.input_flow_limit=0;g.output_flow_limit=20000000/60
+    g.electric_buffer_size=200000000;g.energy=budget;g.power_usage=0;g.power_production=0;g.input_flow_limit=0;g.output_flow_limit=20000000/60
     st.stop=make(s,'train-stop',-44,-1,W,true);assert(st.stop.connected_rail);st.stop.backer_name='EM148'
     if game.is_multiplayer() then game.speed=32 end
 end)
@@ -64,7 +65,8 @@ script.on_event(defines.events.on_tick,function(event)
     elseif t==599 then
         assert(st.middle.destroy{raise_destroy=false});st.middle=make(st.s,H,3,1,E,false)
     elseif t==601 then
-        assert(sprites(st.s)==st.full and anchors(st.s)==st.anchors,'restored geometry or duplicates')
+        st.restored=sprites(st.s)==st.full and anchors(st.s)==st.anchors
+        if script.test_arg~='observe' then assert(st.restored,'restored geometry or duplicates') end
         assert(st.left.electric_network_id==st.right.electric_network_id,'copper')
     end
     if t>=200 then measure(st) end
@@ -73,6 +75,13 @@ script.on_event(defines.events.on_tick,function(event)
         if j>0 and math.abs(st.loco.train.speed)>0 then st.span_J=j end
     end
     if t==1100 or t==1210 then
+        log(string.format('[EM148 observation] t=%d paid_J=%.6f x=%.3f restored=%s',t,paid(),st.loco.position.x,tostring(st.restored)))
+        assert(st.restored,'geometry at first audit')
+        if dark then
+            assert(paid()==0 and st.loco.position.x==st.x and st.source.energy==0,'free traction')
+            log('[EM148 DARK PASS] restored contact, source and paid_J both zero')
+            script.finish_test(true);return
+        end
         assert(st.span_J and st.span_J>1000,'no paid motion inside repaired span')
         assert(st.loco.train.station==st.stop and st.source.energy<budget,'arrival/source debit')
         assert(sprites(st.s)==st.full and anchors(st.s)==st.anchors,'duplicate or missing topology')
