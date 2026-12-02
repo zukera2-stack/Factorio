@@ -1,9 +1,9 @@
 {
   "schema": 1,
   "version": "0.2.7",
-  "source_commit": "98107f399c4edfeb96f375774aec9a2c1580c9fc",
-  "reference_zip_sha256": "dba00d8fbcc38ca08dc85bb6e6214299650891b70d0e5dbadc2743b3c93cdfcf",
-  "payload_tree_sha256": "4004ce90c853e735fa596c2b56262fb36225c5ce7c98fa2858e7a9985cb9f85e",
+  "source_commit": "6fd7385006263171124a1ce06e1cc7c827bb4fb2",
+  "reference_zip_sha256": "47421373723c5aa05019a98b8c9cdc89832ac08b92539010b0ae9b6091ae98ad",
+  "payload_tree_sha256": "717b32058ad723c21606957b240fb65f432cef44f8e2719ec83cb65509f2bac5",
   "non_png_count": 80,
   "png_count": 428,
   "git_blob_sha1": {
@@ -73,7 +73,7 @@
     "scripts/onboard_storage_089.lua": "1339941caa05f5bfdc0396b937ac7eaecf157b23",
     "scripts/overhead_geometry_012.lua": "12c148782c9a8974bd24924ff2e0a3cad3c1df03",
     "scripts/pantograph_visual_049.lua": "6fd92226dd4ec0cebf071962eb6cc8dd6227beaa",
-    "scripts/power_019.lua": "24ea385941266e4d895c21b6bd652fbc701b15d6",
+    "scripts/power_019.lua": "22e5737a6d0eb18626e84e09349bfb98b17307f8",
     "scripts/power_bridge_058.lua": "150c78b6f5f43bf7b502a8fdb29be9239b57e858",
     "scripts/power_topology.lua": "1ecf64a8e0de64dda2d03772f300921dde5b35ad",
     "scripts/priority_diagnostics_061.lua": "971ec9e742d30ba44bf90252cbcda47ffaba571b",
