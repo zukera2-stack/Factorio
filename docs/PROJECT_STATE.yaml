@@ -1,3 +1,25 @@
+em154_hypothesis_screening_20261202:
+  status: screening_complete_no_runtime_adopted
+  branch: experiment/em154-energy-cycle-0.2.7
+  base_runtime: e0f7016abcb098107c40c40d58e1ba40b732c5f7
+  payload_tree_sha256: 02cca3e2a56aad3d1a86c31a1a768ad4f615b5044a52395f5d7941bcd11c6810
+  functional_pass: 59
+  oracle_comparisons: 29273
+  benchmark_runs: 24
+  final_checksums_match: true
+  c_moving_mean_ms_base: [7.916, 59.655]
+  c_moving_mean_ms_candidate: [6.740, 54.686]
+  large100_receivers_moved: 50
+  large100_grid_regen_J: 3334780.5515065
+  adopted: false
+  next_proposed: repeat_c_long_abba_and_targeted_b_regen_profile
+  full_regression: pending
+  full_performance_gate: pending
+  ci: not_run
+  report: docs/development/EM154_HYPOTHESIS_SCREENING_QA.md
+  main_merged: false
+  official_release: false
+
 em152_stabilization_20261202:
   status: stabilized_development_candidate_release_gate_pending
   branch: integration/em152-stabilization-0.2.7
