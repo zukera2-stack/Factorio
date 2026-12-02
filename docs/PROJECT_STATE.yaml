@@ -1,3 +1,26 @@
+em149a_rail_batch_20261202:
+  status: targeted_native_pass_experimental_partial_em149
+  branch: experiment/em149-rail-batch-0.2.7
+  base: 48d66590a3a44c87464d4e6d26f760609f63e4b9
+  tested_runtime_commit: 98107f399c4edfeb96f375774aec9a2c1580c9fc
+  payload_tree_sha256: 4004ce90c853e735fa596c2b56262fb36225c5ce7c98fa2858e7a9985cb9f85e
+  changed_runtime_files_vs_em148: 1
+  targeted_native_pass_each_variant: 5
+  candidate_zip_paid_pass: true
+  mass_runs_pass: 18
+  mass_plan_calls_base: [7, 16, 106]
+  mass_plan_calls_candidate: [1, 1, 1]
+  mass_peak_whole_ms_base: [31.557, 157.903, 7215.916]
+  mass_peak_whole_ms_candidate: [8.391, 24.818, 190.325]
+  steady_runs: 16
+  general_ups_gain_proven: false
+  next: em149b_surface_force_scope_and_mast_events
+  report: docs/development/EM149A_RAIL_BATCH_QA.md
+  full_regression: pending
+  ci: not_run
+  main_merged: false
+  official_release: false
+
 em148_contact_recovery_20261202:
   branch: fix/em148-contact-recovery
   base: fb2e382ad362a774d1ba8257d21e828b20727446
