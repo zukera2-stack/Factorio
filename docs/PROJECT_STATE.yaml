@@ -1,3 +1,30 @@
+em149b_mast_batch_20261202:
+  status: targeted_native_pass_experimental
+  branch: experiment/em149b-mast-batch-0.2.7
+  base: 514e7e71c0e0e13e304c291d7bb28fd23ad672fa
+  tested_runtime_commit: 6fd7385006263171124a1ce06e1cc7c827bb4fb2
+  payload_tree_sha256: 717b32058ad723c21606957b240fb65f432cef44f8e2719ec83cb65509f2bac5
+  live_group_scope: rejected_delayed_visual_recovery
+  storage_schema: 6
+  changed_runtime_files_vs_em149a: 1
+  targeted_native_pass_each_variant: 6
+  preview_oracle_pass: 30
+  mass_build_calls_base: [10, 30]
+  mass_build_calls_candidate: [1, 1]
+  mass_peak_whole_ms_base: [910.656, 4521.850]
+  mass_peak_whole_ms_candidate: [138.719, 814.381]
+  rail1000_abba_pass: 4
+  v6_disk_reload: pass
+  candidate_zip_paid_pass: true
+  steady_runs: 8
+  general_ups_gain_proven: false
+  next_proposed: em150_phase_local_train_optimization
+  report: docs/development/EM149B_MAST_BATCH_QA.md
+  full_regression: pending
+  ci: not_run
+  main_merged: false
+  official_release: false
+
 em149a_rail_batch_20261202:
   status: targeted_native_pass_experimental_partial_em149
   branch: experiment/em149-rail-batch-0.2.7
