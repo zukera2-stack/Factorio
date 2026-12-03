@@ -1,3 +1,20 @@
+em155_native_abba_20261203:
+  status: retest_complete_no_gain_proven
+  report: docs/research/EM155_NATIVE_ABBA_QA.md
+  engine: "2.1.25 build 88022 linux64 headless"
+  engine_transfer_current_chat: resolved
+  baseline: e0f7016abcb098107c40c40d58e1ba40b732c5f7
+  benchmark_runs: 8
+  ticks_per_run: 600
+  final_checksums_match_by_size: true
+  whole_update_mean_ms_base: [6.181619, 41.005889]
+  whole_update_mean_ms_c: [6.235466, 41.434545]
+  em154c_adopted: false
+  full_long_matrix: pending
+  runtime_changed: false
+  owner_pc_used: false
+  main_merged: false
+
 em155a_discharge_dispatch_20261203:
   status: screened_no_adoption
   report: docs/research/EM155A_DISCHARGE_DISPATCH_QA.md
