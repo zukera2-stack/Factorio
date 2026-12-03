@@ -1,3 +1,17 @@
+em155_native_delegation_20261203:
+  status: api_research_only
+  report: docs/research/EM155_NATIVE_ENGINE_DELEGATION.md
+  stable_engine: "2.1.25"
+  experimental_engine: "2.1.26"
+  native_electric_locomotive_api: documented
+  grid_interface_equipment_api: documented
+  traction_native_tests: pending
+  catenary_isolation_verified: false
+  native_regeneration_verified: false
+  runtime_changed: false
+  owner_engine_updated: false
+  next_proposed: isolated_native_electric_locomotive_probe
+
 em155_ups_plan_20261203:
   status: plan_saved_no_runtime_changes
   branch: docs/em155-ups-optimization-plan
