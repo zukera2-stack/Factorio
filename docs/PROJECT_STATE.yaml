@@ -1,3 +1,20 @@
+em155a_discharge_dispatch_20261203:
+  status: screened_no_adoption
+  report: docs/research/EM155A_DISCHARGE_DISPATCH_QA.md
+  baseline: e0f7016abcb098107c40c40d58e1ba40b732c5f7
+  native_runs_duration_limited: 4
+  ticks_per_run: 1440
+  sampled_records_each: 24
+  sampled_records_match: true
+  discharged_J: 61000000
+  interval_mean_ms_base: 11.7866
+  interval_mean_ms_candidate: 13.5662
+  performance_gain_proven: false
+  runtime_adopted: false
+  agent_engine_transfer: blocked_project_raw_bytes_and_dns
+  ci: not_run
+  main_merged: false
+
 em155_native_delegation_20261203:
   status: api_research_only
   report: docs/research/EM155_NATIVE_ENGINE_DELEGATION.md
