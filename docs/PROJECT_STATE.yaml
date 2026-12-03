@@ -1,3 +1,27 @@
+em155_ups_plan_20261203:
+  status: plan_saved_no_runtime_changes
+  branch: docs/em155-ups-optimization-plan
+  report: docs/development/EM155_UPS_OPTIMIZATION_PLAN.md
+  release_tag: v0.2.7
+  observed_mod_checksum: 900728223
+  exact_payload_reverified: false
+  load50_csv_samples: 1000
+  update_mean_ms: 76.689
+  update_p95_ms: 135.747
+  update_max_ms: 351.114
+  f4_mod_mean_ms: 70.422
+  log_ups_t240_10920: 11.904
+  matched_ups_t240_4320: 11.1846
+  matched_paid_delta_J: 3831666666.674
+  buffer_stop_events_observed: 2850
+  target_ups: 60
+  next_proposed: exact_release_energy_profile_and_controlled_abba_em154c
+  em154c_adopted: false
+  native_regression: pending
+  ci: not_run
+  main_merged: false
+  official_release: false
+
 em144_release_preparation_20261128:
   github_release: published
   github_release_tag: v0.2.7
