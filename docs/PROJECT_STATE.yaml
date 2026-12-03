@@ -1,3 +1,27 @@
+em155b_profile_parallel_20261203:
+  status: diagnostic_profile_and_parallel_qa_complete
+  report: docs/research/EM155B_PROFILE_PARALLEL_QA.md
+  performance_game_speed: 1
+  performance_mode: sequential_realtime_headless_server
+  functional_mode: isolated_parallel_native_test_scenario
+  parallel_workers: 3
+  functional_runs: 16
+  functional_pass_em152: 8
+  functional_pass_public: 7
+  functional_fail_public: current_paid_default_tick601
+  combined_peak_rss_mib: 749.65
+  oom_events_new: 0
+  load50_plain_ups: 23.0028
+  load50_profiled_runtime: EM152
+  energy_phase_share_percent: 89.68
+  selected_property_reads_mean: 18693.06
+  technical_audit_t600_ms: 164.869
+  exact_public_phase_profile: pending
+  runtime_adopted: false
+  owner_pc_used: false
+  main_merged: false
+  official_release: false
+
 em155_native_abba_20261203:
   status: retest_complete_no_gain_proven
   report: docs/research/EM155_NATIVE_ABBA_QA.md
