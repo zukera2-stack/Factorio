@@ -1,3 +1,23 @@
+em155c2_audit_filter_20261204:
+  status: targeted_pass_preliminary_audit_gain_research_only
+  report: docs/research/EM155C2_AUDIT_FILTER_QA.md
+  baseline: e0f7016abcb098107c40c40d58e1ba40b732c5f7
+  prior_candidate_exact_replay: false
+  functional_pass: 17
+  parallel_workers: 3
+  performance_game_speed: 1
+  performance_runs: 2
+  candidates_before_after: [893, 550]
+  diagnostic_groups: 50
+  persistent_group_registry: not_implemented
+  sync_mean_ms_before_after: [313.2500255, 232.410198]
+  interval_ups_before_after: [13.014400, 13.210040]
+  sampled_records_match: true
+  full_performance_gain_proven: false
+  runtime_adopted: false
+  owner_pc_used: false
+  main_merged: false
+
 em155b_profile_parallel_20261203:
   status: diagnostic_profile_and_parallel_qa_complete
   report: docs/research/EM155B_PROFILE_PARALLEL_QA.md
